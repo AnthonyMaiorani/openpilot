@@ -321,8 +321,8 @@ class DriverMonitoring:
     if self.terminal_alert_cnt >= self.settings._MAX_TERMINAL_ALERTS or \
        self.terminal_time >= self.settings._MAX_TERMINAL_DURATION:
       if not self.too_distracted:
-        self.params.put_bool_nonblocking("DriverTooDistracted", True)
-      self.too_distracted = True
+        self.params.put_bool_nonblocking("DriverTooDistracted", False)
+      self.too_distracted = False
 
     # Always-on distraction lockout is temporary
     if self.too_distracted or (self.always_on and self.awareness <= self.threshold_prompt):
