@@ -151,6 +151,7 @@ class Controls:
     self.initialized = False
     self.state = State.disabled
     self.enabled = False
+    self.ever_enabled = False
     self.active = False
     self.soft_disable_timer = 0
     self.mismatch_counter = 0
@@ -610,6 +611,7 @@ class Controls:
 
     # Check if openpilot is engaged and actuators are enabled
     self.enabled = self.state in ENABLED_STATES
+    self.ever_enabled |= self.enabled
     self.active = self.state in ACTIVE_STATES
     if self.active or self.sm['frogpilotCarState'].alwaysOnLateralEnabled:
       self.current_alert_types.append(ET.WARNING)
@@ -832,7 +834,9 @@ class Controls:
       CC.angularVelocity = angular_rate_value
 
     CC.cruiseControl.override = self.enabled and not CC.longActive and self.CP.openpilotLongitudinalControl
-    CC.cruiseControl.cancel = CS.cruiseState.enabled and (not self.enabled or not self.CP.pcmCruise)
+    always_on_lateral = bool(self.CP.alternativeExperience & ALTERNATIVE_EXPERIENCE.ALWAYS_ON_LATERAL)
+    CC.cruiseControl.cancel = CS.cruiseState.enabled and not always_on_lateral and \
+                              ((not self.enabled and self.ever_enabled) or not self.CP.pcmCruise)
     if self.joystick_mode and self.sm.recv_frame['testJoystick'] > 0 and self.sm['testJoystick'].buttons[0]:
       CC.cruiseControl.cancel = True
 
