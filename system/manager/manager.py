@@ -84,6 +84,8 @@ def manager_init() -> None:
   params.remove("DoToggleResetStock")
 
   frogpilot_functions.frogpilot_boot_functions(build_metadata)
+  # Apply the prompt mute on every boot, including with the older settings UI.
+  params.put("PromptVolume", "0")
 
   # Create folders needed for msgq
   try:

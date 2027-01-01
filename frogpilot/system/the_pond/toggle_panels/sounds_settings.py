@@ -139,12 +139,12 @@ ROWS = [
     "actions": test_sound_action("PromptVolume"),
     "description": ("<b>Set the volume for the quick chimes openpilot uses when it needs you to notice something.</b><br><br>You hear these for " +
                     "things like a car sitting in your blind spot when you signal, or a turn too sharp for openpilot to steer through on its own. " +
-                    "The \"Goat Scream\" alert plays at this volume as well. This one stops at 25% so it can always reach you."),
+                    "The \"Goat Scream\" alert plays at this volume as well. Set it to 0% to mute these prompts."),
     "key": "PromptVolume",
     "order": 3,
     "path": ("Alerts and Sounds", "MANAGE", "Alert Volumes"),
     "title": "Prompt Volume",
-    "value": rows.number(25, 101, unit="%", labels=VOLUME_LABELS, fast=True),
+    "value": rows.number(0, 101, unit="%", labels=VOLUME_LABELS, fast=True),
     "widget": "value_buttons"
   },
   {
