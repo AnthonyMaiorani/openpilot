@@ -1,4 +1,6 @@
 #!/usr/bin/env python3
+import time
+
 from cereal import car
 from panda import Panda
 from openpilot.common.conversions import Conversions as CV
@@ -13,13 +15,32 @@ from openpilot.selfdrive.car.disable_ecu import disable_ecu
 
 ButtonType = car.CarState.ButtonEvent.Type
 EventName = car.CarEvent.EventName
+GearShifter = car.CarState.GearShifter
 TransmissionType = car.CarParams.TransmissionType
+GEAR_SHIFT_TRANSITION_GRACE = 0.5
+HONDA_DRIVABLE_GEARS = (GearShifter.drive, GearShifter.sport, GearShifter.low)
 BUTTONS_DICT = {CruiseButtons.RES_ACCEL: ButtonType.accelCruise, CruiseButtons.DECEL_SET: ButtonType.decelCruise,
                 CruiseButtons.MAIN: ButtonType.altButton3, CruiseButtons.CANCEL: ButtonType.cancel}
 SETTINGS_BUTTONS_DICT = {CruiseSettings.DISTANCE: ButtonType.gapAdjustCruise, CruiseSettings.LKAS: ButtonType.lkas}
 
 
 class CarInterface(CarInterfaceBase):
+  def __init__(self, CP, FPCP, CarController, CarState):
+    super().__init__(CP, FPCP, CarController, CarState)
+    self.last_gear_allows_unknown_transition = False
+    self.unknown_gear_since: float | None = None
+
+  def _gear_shift_in_progress(self, gear: int) -> bool:
+    if gear == GearShifter.unknown and self.last_gear_allows_unknown_transition:
+      now = time.monotonic()
+      if self.unknown_gear_since is None:
+        self.unknown_gear_since = now
+      return now - self.unknown_gear_since < GEAR_SHIFT_TRANSITION_GRACE
+
+    self.unknown_gear_since = None
+    self.last_gear_allows_unknown_transition = gear in HONDA_DRIVABLE_GEARS
+    return False
+
   @staticmethod
   def get_pid_accel_limits(CP, current_speed, cruise_speed):
     if CP.carFingerprint in HONDA_BOSCH:
@@ -260,7 +281,10 @@ class CarInterface(CarInterfaceBase):
     ]
 
     # events
-    events = self.create_common_events(ret, extra_gears=[car.CarState.GearShifter.sport, car.CarState.GearShifter.low],
+    extra_gears = list(HONDA_DRIVABLE_GEARS)
+    if self._gear_shift_in_progress(ret.gearShifter):
+      extra_gears.append(GearShifter.unknown)
+    events = self.create_common_events(ret, extra_gears=extra_gears,
                                        pcm_enable=False)
     if self.CP.pcmCruise and ret.vEgo < self.CP.minEnableSpeed:
       events.add(EventName.belowEngageSpeed)
