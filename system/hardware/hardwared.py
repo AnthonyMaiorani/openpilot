@@ -377,8 +377,7 @@ def hardware_thread(end_event, hw_queue) -> None:
     if sm.updated['controlsState']:
       engaged = sm['controlsState'].enabled
       if engaged != engaged_prev:
-        # Keep Panda's engaged flag clear to suppress its siren on host power loss.
-        params.put_bool("IsEngaged", False)
+        params.put_bool("IsEngaged", engaged)
         engaged_prev = engaged
 
       try:
