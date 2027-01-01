@@ -23,6 +23,7 @@ class AlwaysOnLateral:
     self.waiting &= CP.carName not in frogpilot_variables.CRUISE_MAIN_OFF_AT_START_BRANDS
     self.waiting &= self.has_cruise_main
     self.waiting &= not (CP.carName == "hyundai" and CP.openpilotLongitudinalControl)
+    self.waiting &= CP.carName != "honda"
 
     self.cruise_main_prev = self.waiting
 
