@@ -248,8 +248,6 @@ def hardware_thread(end_event, hw_queue) -> None:
     if (sm.frame % round(SERVICE_LIST['pandaStates'].frequency * DT_HW) != 0) and not ign_edge:
       continue
 
-    params.put_bool("IsEngaged", False)
-
     msg = read_thermal(thermal_config)
     msg.deviceState.deviceType = HARDWARE.get_device_type()
 
@@ -379,6 +377,7 @@ def hardware_thread(end_event, hw_queue) -> None:
     if sm.updated['controlsState']:
       engaged = sm['controlsState'].enabled
       if engaged != engaged_prev:
+        params.put_bool("IsEngaged", engaged)
         engaged_prev = engaged
 
       try:
